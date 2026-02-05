@@ -1,6 +1,11 @@
 import { HandRank, RANKS } from "~/constant";
 import { countBy, isStraight } from "~/helper";
 
+type Rule = {
+  when: () => boolean,
+  rank: HandRank,
+}
+
 export class PokerHand {
   constructor(readonly hands: string) {
   }
@@ -9,39 +14,53 @@ export class PokerHand {
     const rankCounts = Array.from(countBy(this.ranks).values());
     const suitCounts = new Set(countBy(this.suits).values());
 
-    if (suitCounts.has(5) && isStraight(this.ranks)) {
-      return HandRank.STRAIGHT_FLUSH;
-    }
+    const isFlush = suitCounts.has(5);
+    const straight = isStraight(this.ranks);
+    const pair = rankCounts.filter(count => count === 2).length;
+    const three = rankCounts.includes(3);
+    const four = rankCounts.includes(4);
 
-    if (suitCounts.has(5)) {
-      return HandRank.FLUSH;
-    }
+    const rules: Rule[] = [
+      {
+        when: () => isFlush && straight,
+        rank: HandRank.STRAIGHT_FLUSH,
+      },
+      {
+        when: () => isFlush,
+        rank: HandRank.FLUSH,
+      },
+      {
+        when: () => four,
+        rank: HandRank.FOUR_OF_A_KIND,
+      },
+      {
+        when: () => three && pair === 1,
+        rank: HandRank.FULL_HOUSE,
+      },
+      {
+        when: () => straight,
+        rank: HandRank.STRAIGHT,
+      },
+      {
+        when: () => three,
+        rank: HandRank.THREE_OF_A_KIND,
+      },
+      {
+        when: () => pair === 2,
+        rank: HandRank.TWO_PAIR,
+      },
+      {
+        when: () => pair === 1,
+        rank: HandRank.ONE_PAIR,
+      },
+      {
+        when: () => true,
+        rank: HandRank.HIGH_CARD,
+      },
+    ];
 
-    if (rankCounts.includes(4)) {
-      return HandRank.FOUR_OF_A_KIND;
-    }
-
-    if (rankCounts.includes(3) && rankCounts.includes(2)) {
-      return HandRank.FULL_HOUSE;
-    }
-
-    if (isStraight(this.ranks)) {
-      return HandRank.STRAIGHT;
-    }
-
-    if (rankCounts.includes(3)) {
-      return HandRank.THREE_OF_A_KIND;
-    }
-
-    if (rankCounts.filter(count => count === 2).length === 2) {
-      return HandRank.TWO_PAIR;
-    }
-
-    if (rankCounts.includes(2)) {
-      return HandRank.ONE_PAIR;
-    }
-
-    return HandRank.HIGH_CARD;
+    const rule = rules.find(rule => rule.when());
+    return rule!.rank
   }
 
   get suits(): string[] {

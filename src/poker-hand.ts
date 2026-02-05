@@ -1,29 +1,5 @@
-export enum HandRank {
-  HIGH_CARD,
-  ONE_PAIR,
-  TWO_PAIR,
-  THREE_OF_A_KIND,
-  STRAIGHT,
-  FLUSH,
-  FULL_HOUSE,
-  FOUR_OF_A_KIND,
-  STRAIGHT_FLUSH,
-}
-
-const RANKS = "23456789TJQKA";
-const countBy = <T>(items: T[]): Map<T, number> => {
-  const counts = new Map<T, number>();
-  for (const item of items) {
-    counts.set(item, (counts.get(item) ?? 0) + 1);
-  }
-  return counts;
-};
-const isStraight = (ranks: string[]): boolean => {
-  const indexes = ranks.map(rank => RANKS.indexOf(rank))
-    .sort((a, b) => a - b);
-
-  return indexes.every((v, i) => i === 0 || v === indexes[i - 1] + 1);
-}
+import { HandRank, RANKS } from "~/constant";
+import { countBy, isStraight } from "~/helper";
 
 export class PokerHand {
   constructor(readonly hands: string) {

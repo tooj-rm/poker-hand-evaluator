@@ -1,4 +1,5 @@
-import { HandRank, PokerHand } from "~/poker-hand";
+import { PokerHand } from "~/poker-hand";
+import { HandRank } from "~/constant";
 
 describe("poker hand", () => {
   it('should return suits', () => {
